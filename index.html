@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biomasa Marina · Costa Rica 1924–2014</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2330;
+  --border: rgba(255,255,255,0.07);
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --dim: #484f58;
+  --impo: #3b9aeb;
+  --expo: #f08080;
+  --balance-pos: #3b9aeb;
+  --balance-neg: #f08080;
+  --ac: #1dbf91;
+  --ap: #3b9aeb;
+  --af: #8b949e;
+  --eu: #9d7fe8;
+  --an: #f0a050;
+  --la: #e87070;
+  --eq: #5a6470;
+  --accent: #3b9aeb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+header{padding:2.5rem 2rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.header-left h1{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+.header-left h1 span{color:var(--accent)}
+.header-left p{font-size:.82rem;color:var(--muted);margin-top:.4rem;font-family:'DM Mono',monospace;letter-spacing:.04em}
+.header-badge{font-family:'DM Mono',monospace;font-size:.72rem;padding:4px 10px;border:1px solid var(--border);border-radius:4px;color:var(--muted);letter-spacing:.06em}
+
+/* CONTROLS */
+.controls{padding:1.25rem 2rem;background:var(--surface);border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center}
+.ctrl-group{display:flex;align-items:center;gap:.5rem}
+.ctrl-group label{font-size:.75rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+select{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:.78rem;padding:5px 8px;border-radius:4px;cursor:pointer;outline:none}
+select:hover{border-color:rgba(255,255,255,0.15)}
+.sep{color:var(--dim);font-size:.8rem}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.06em;padding:5px 14px;border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
+.tab:hover{border-color:rgba(255,255,255,0.2);color:var(--text)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* MAIN GRID */
+main{padding:1.5rem 2rem;display:grid;gap:1.25rem}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.1rem 1.25rem}
+.card-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-family:'DM Mono',monospace;margin-bottom:.5rem}
+.card-val{font-size:1.65rem;font-weight:500;font-family:'Playfair Display',serif;letter-spacing:-.01em;line-height:1}
+.card-sub{font-size:.72rem;color:var(--muted);margin-top:.35rem;font-family:'DM Mono',monospace}
+.card-val.pos{color:#3be08a}
+.card-val.neg{color:var(--expo)}
+
+/* PANEL */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.panel-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:'DM Mono',monospace}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:.9rem}
+.leg-i{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted);font-family:'DM Mono',monospace}
+.leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* CHART CONTAINERS */
+.chart-wrap{position:relative;width:100%}
+.chart-main{height:260px}
+.chart-pie{height:220px}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:1.25rem}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.78rem;table-layout:fixed}
+th{font-family:'DM Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--border);text-align:right;font-weight:400}
+th:first-child{text-align:left}
+td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.04);text-align:right;color:var(--text);font-family:'DM Mono',monospace;font-size:.76rem}
+td:first-child{text-align:left;color:var(--muted)}
+tr.total-row td{border-top:1px solid var(--border);color:var(--text);font-weight:500;border-bottom:none}
+.pos{color:#3be08a}
+.neg{color:var(--expo)}
+
+/* FOOTER */
+footer{padding:1.25rem 2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--dim);font-family:'DM Mono',monospace}
+
+/* NOTE */
+.note{font-size:.68rem;color:var(--dim);font-family:'DM Mono',monospace;padding:.5rem 0 0}
+
+@media(max-width:720px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-col{grid-template-columns:1fr}
+  header,main,.controls{padding-left:1rem;padding-right:1rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Biomasa Marina <span>·</span> Costa Rica</h1>
+    <p>Comercio exterior de productos pesqueros · 1924–2014</p>
+  </div>
+  <div class="header-badge">ANÁLISIS BIOFÍSICO</div>
+</header>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <label>Año</label>
+    <select id="yearSel"></select>
+  </div>
+  <div class="ctrl-group">
+    <label>Rango</label>
+    <select id="rangeA" style="width:72px"></select>
+    <span class="sep">—</span>
+    <select id="rangeB" style="width:72px"></select>
+  </div>
+  <div class="ctrl-group">
+    <label>Región</label>
+    <select id="regionSel">
+      <option value="all">Todas</option>
+      <option value="AC">Asia Central</option>
+      <option value="AP">Asia Pacífico</option>
+      <option value="AF">África</option>
+      <option value="EU">Europa</option>
+      <option value="AN">Norte América</option>
+      <option value="LA">América Latina</option>
+      <option value="equipaje">Varios países</option>
+    </select>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tabImpo" onclick="setTab('impo')">Importaciones</button>
+    <button class="tab" id="tabExpo" onclick="setTab('expo')">Exportaciones</button>
+    <button class="tab" id="tabBoth" onclick="setTab('both')">Balance</button>
+  </div>
+</div>
+
+<main>
+  <div class="cards" id="cards"></div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title" id="chartTitle">Toneladas por año</span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chart-wrap chart-main">
+      <canvas id="mainChart" role="img" aria-label="Gráfico de biomasa marina por año"></canvas>
+    </div>
+    <div class="note" id="chartNote"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title" id="tableTitle">Datos — año seleccionado</span></div>
+      <div class="tbl-wrap"><table id="dataTable"></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title" id="pieTitle">Distribución</span></div>
+      <div class="legend" id="pieleg"></div>
+      <div class="chart-wrap chart-pie">
+        <canvas id="pieChart" role="img" aria-label="Distribución por región"></canvas>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>Fuente: Anuarios Estadísticos y Anuarios de Comercio Exterior de Costa Rica</span>
+  <span>Unidades: toneladas métricas</span>
+</footer>
+
+<script>
+const IMPO = {"1924":{"AC":0,"AP":3.045,"AF":0,"EU":236.509,"AN":352.321,"LA":33.186,"equipaje":0.116},"1925":{"AC":0,"AP":5.47,"AF":0,"EU":296.786,"AN":440.347,"LA":26.923,"equipaje":0.519},"1926":{"AC":0,"AP":2.271,"AF":0,"EU":269.653,"AN":470.384,"LA":24.4,"equipaje":0.151},"1927":{"AC":0,"AP":4.787,"AF":0,"EU":265.831,"AN":475.233,"LA":18.104,"equipaje":0.01},"1928":{"AC":0,"AP":7.415,"AF":0,"EU":314.918,"AN":456.193,"LA":14.462,"equipaje":2.438},"1929":{"AC":0,"AP":3.778,"AF":0,"EU":331.105,"AN":424.233,"LA":12.463,"equipaje":0.204},"1930":{"AC":0,"AP":2.017,"AF":0,"EU":226.001,"AN":298.188,"LA":9.833,"equipaje":0.123},"1931":{"AC":0.013,"AP":2.325,"AF":0,"EU":72.787,"AN":248.552,"LA":7.398,"equipaje":0.25},"1932":{"AC":0.014,"AP":1.183,"AF":0,"EU":163.229,"AN":154.931,"LA":3.45,"equipaje":0.062},"1933":{"AC":0.033,"AP":1.064,"AF":0,"EU":163.652,"AN":219.363,"LA":1.408,"equipaje":0.222},"1934":{"AC":0.021,"AP":1.383,"AF":0,"EU":177.853,"AN":265.901,"LA":0.226,"equipaje":0.159},"1935":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1936":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1937":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1938":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1939":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1940":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1941":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1942":{"AC":0.004,"AP":0.033,"AF":0,"EU":0.225,"AN":385.592,"LA":0.453,"equipaje":0},"1943":{"AC":0,"AP":0.004,"AF":0,"EU":2.343,"AN":150.363,"LA":46.469,"equipaje":0},"1944":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":118.976,"LA":44.038,"equipaje":0},"1945":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1946":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1947":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1948":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1949":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1950":{"AC":0,"AP":0.383,"AF":0,"EU":70.828,"AN":903.929,"LA":0.368,"equipaje":0},"1951":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1952":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1953":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":1049.214,"LA":0,"equipaje":0},"1954":{"AC":0,"AP":380.465,"AF":0,"EU":325.672,"AN":410.478,"LA":2.504,"equipaje":0},"1955":{"AC":0,"AP":2.68,"AF":0,"EU":340.914,"AN":661.067,"LA":6.207,"equipaje":0},"1956":{"AC":0,"AP":2.22,"AF":0,"EU":209.671,"AN":674.214,"LA":4.524,"equipaje":0},"1957":{"AC":0,"AP":2.76,"AF":0,"EU":186.505,"AN":620.842,"LA":7.023,"equipaje":0},"1958":{"AC":0,"AP":1.778,"AF":0,"EU":238.518,"AN":493.648,"LA":3.671,"equipaje":0},"1959":{"AC":0,"AP":3.32,"AF":0,"EU":275.769,"AN":545.095,"LA":8.275,"equipaje":0},"1960":{"AC":0,"AP":9.761,"AF":0,"EU":303.803,"AN":681.481,"LA":12.743,"equipaje":0},"1961":{"AC":0,"AP":2.246,"AF":0,"EU":291.849,"AN":675.427,"LA":9.555,"equipaje":0},"1962":{"AC":0,"AP":3.471,"AF":0,"EU":263.187,"AN":445.756,"LA":18.367,"equipaje":0},"1963":{"AC":0,"AP":28.104,"AF":0,"EU":307.495,"AN":524.063,"LA":37.458,"equipaje":0},"1964":{"AC":0,"AP":2.208,"AF":0,"EU":274.14,"AN":328.538,"LA":13.506,"equipaje":0},"1965":{"AC":0,"AP":4.368,"AF":0,"EU":269.633,"AN":273.711,"LA":4.822,"equipaje":0},"1966":{"AC":0,"AP":2.578,"AF":0,"EU":223.207,"AN":242.237,"LA":25.116,"equipaje":0},"1967":{"AC":0,"AP":1.124,"AF":0,"EU":191.625,"AN":149.648,"LA":9.488,"equipaje":0},"1968":{"AC":0,"AP":0.969,"AF":0,"EU":242.125,"AN":132.073,"LA":34.292,"equipaje":0},"1969":{"AC":0,"AP":248.854,"AF":0,"EU":295.896,"AN":104.378,"LA":17.133,"equipaje":0},"1970":{"AC":0,"AP":296.354,"AF":0,"EU":325.404,"AN":31.811,"LA":127.529,"equipaje":0},"1971":{"AC":0.001,"AP":245.089,"AF":0,"EU":268.086,"AN":56.492,"LA":216.578,"equipaje":0},"1972":{"AC":0,"AP":71.165,"AF":0,"EU":211.036,"AN":87.013,"LA":233.248,"equipaje":0},"1973":{"AC":0,"AP":79.348,"AF":0,"EU":204.614,"AN":79.511,"LA":100.655,"equipaje":0},"1974":{"AC":0,"AP":30.455,"AF":0,"EU":95.867,"AN":47.826,"LA":9.909,"equipaje":0},"1975":{"AC":0,"AP":14.277,"AF":0,"EU":134.107,"AN":134.756,"LA":17.33,"equipaje":0},"1976":{"AC":0,"AP":35.618,"AF":7.528,"EU":154.124,"AN":3.63,"LA":0.623,"equipaje":0},"1977":{"AC":0,"AP":154.619,"AF":0,"EU":194.534,"AN":290.274,"LA":0,"equipaje":0},"1978":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1979":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1980":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1981":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1982":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1996":{"AC":0,"AP":376.116,"AF":0.995,"EU":37.504,"AN":2169.027,"LA":29416.547,"equipaje":300.833},"1997":{"AC":0,"AP":3101.313,"AF":0,"EU":36.972,"AN":718.824,"LA":25155.19,"equipaje":7.3},"1998":{"AC":0,"AP":6157.6,"AF":43.956,"EU":664.734,"AN":1419.159,"LA":17609.265,"equipaje":600},"1999":{"AC":1.74,"AP":3495.649,"AF":116.252,"EU":48.571,"AN":1019.231,"LA":28801.506,"equipaje":4},"2000":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2001":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2002":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2003":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2004":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2005":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2006":{"AC":10,"AP":1927.998,"AF":0,"EU":96.702,"AN":1053.035,"LA":16826.679,"equipaje":573.289},"2007":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2008":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2009":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2010":{"AC":0,"AP":4189.945,"AF":0,"EU":148.085,"AN":970.641,"LA":14173.185,"equipaje":2441.177},"2011":{"AC":0,"AP":3850.428,"AF":0,"EU":18.975,"AN":559.508,"LA":11136.107,"equipaje":0.034},"2012":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2013":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2014":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0}};
+
+const EXPO = {"1924":{"AC":0,"AP":0,"AF":0,"EU":124.329,"AN":61.36,"LA":7.9,"equipaje":0},"1925":{"AC":0,"AP":0,"AF":0,"EU":114.964,"AN":92.191,"LA":0.46,"equipaje":0},"1926":{"AC":0,"AP":0,"AF":0,"EU":70.259,"AN":84.4,"LA":3.42,"equipaje":0},"1927":{"AC":0,"AP":0,"AF":0,"EU":52.518,"AN":119.28,"LA":5.748,"equipaje":0},"1928":{"AC":0,"AP":0,"AF":0,"EU":97.066,"AN":95.536,"LA":2.5,"equipaje":0},"1929":{"AC":0,"AP":0,"AF":0,"EU":61.838,"AN":43.868,"LA":8.64,"equipaje":0},"1930":{"AC":0,"AP":0,"AF":0,"EU":124.289,"AN":95.554,"LA":0,"equipaje":0},"1931":{"AC":0,"AP":0,"AF":0,"EU":138.757,"AN":46.488,"LA":0,"equipaje":0},"1932":{"AC":0,"AP":0,"AF":0,"EU":78.547,"AN":54.545,"LA":0,"equipaje":0},"1933":{"AC":0,"AP":0,"AF":0,"EU":34.726,"AN":33.972,"LA":1.26,"equipaje":0},"1934":{"AC":0,"AP":0,"AF":0,"EU":6.192,"AN":75.848,"LA":0,"equipaje":0},"1935":{"AC":0,"AP":0,"AF":0,"EU":10.59,"AN":68.189,"LA":1.98,"equipaje":0},"1936":{"AC":0,"AP":0,"AF":0,"EU":2.068,"AN":77.45,"LA":1.869,"equipaje":0},"1937":{"AC":0,"AP":0,"AF":0,"EU":39.722,"AN":287.77,"LA":0,"equipaje":0},"1938":{"AC":0,"AP":0,"AF":0,"EU":33.725,"AN":3472.037,"LA":0.5,"equipaje":0},"1939":{"AC":0,"AP":0,"AF":0,"EU":1.571,"AN":3543.443,"LA":12.75,"equipaje":0},"1940":{"AC":0,"AP":0,"AF":0,"EU":0.771,"AN":2022.897,"LA":1.3,"equipaje":0},"1941":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":1107.455,"LA":7.1,"equipaje":0},"1942":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":1071.295,"LA":7.813,"equipaje":0},"1943":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":609.936,"LA":29.587,"equipaje":0},"1944":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":1113.719,"LA":28.154,"equipaje":0},"1945":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":933.497,"LA":152.724,"equipaje":0},"1946":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1947":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1948":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1949":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1950":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":106.632,"LA":52.839,"equipaje":0},"1951":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1952":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1953":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":338.58,"LA":0,"equipaje":0},"1954":{"AC":0,"AP":0.252,"AF":0,"EU":0,"AN":420.467,"LA":9.732,"equipaje":0},"1955":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":585.42,"LA":6.492,"equipaje":0},"1956":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":219.69,"LA":4.951,"equipaje":0},"1957":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":118.561,"LA":18.173,"equipaje":0},"1958":{"AC":0,"AP":0.134,"AF":0,"EU":0,"AN":456.1,"LA":8.455,"equipaje":0},"1959":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":598.377,"LA":24.038,"equipaje":0},"1960":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":514.417,"LA":19.077,"equipaje":0},"1961":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":1115.436,"LA":2.886,"equipaje":0},"1962":{"AC":0,"AP":1.148,"AF":0,"EU":0.521,"AN":858.924,"LA":0.89,"equipaje":0},"1963":{"AC":0,"AP":0.814,"AF":0,"EU":1.408,"AN":888.629,"LA":2.83,"equipaje":0},"1964":{"AC":0,"AP":0,"AF":0,"EU":0.161,"AN":1226.483,"LA":44.867,"equipaje":0},"1965":{"AC":0,"AP":1.185,"AF":0,"EU":0.086,"AN":1152.082,"LA":71.827,"equipaje":0},"1966":{"AC":0,"AP":1.374,"AF":0,"EU":0.062,"AN":1029.672,"LA":51.014,"equipaje":0},"1967":{"AC":0,"AP":14.386,"AF":0,"EU":0.574,"AN":872.281,"LA":111.729,"equipaje":0},"1968":{"AC":0,"AP":1.369,"AF":0,"EU":0.042,"AN":1219.009,"LA":172.49,"equipaje":0},"1969":{"AC":0,"AP":3.332,"AF":0,"EU":0.121,"AN":843.594,"LA":306.643,"equipaje":0},"1970":{"AC":0,"AP":2.565,"AF":0,"EU":0.096,"AN":1096.611,"LA":596.885,"equipaje":0},"1971":{"AC":0,"AP":4.264,"AF":0,"EU":0.182,"AN":1296.874,"LA":743.364,"equipaje":0},"1972":{"AC":0,"AP":6.296,"AF":0,"EU":0.078,"AN":1070.904,"LA":776.535,"equipaje":0},"1973":{"AC":0,"AP":10.36,"AF":0,"EU":0.27,"AN":1218.742,"LA":916.077,"equipaje":0},"1974":{"AC":0,"AP":0,"AF":0,"EU":1.054,"AN":1651.033,"LA":2056.909,"equipaje":0},"1975":{"AC":0,"AP":0,"AF":0,"EU":0.436,"AN":766.048,"LA":1749.823,"equipaje":0},"1976":{"AC":0,"AP":9.296,"AF":0,"EU":13.071,"AN":2369.388,"LA":163.179,"equipaje":0},"1977":{"AC":0,"AP":24.397,"AF":0,"EU":0.165,"AN":2041.703,"LA":745.07,"equipaje":0},"1978":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1979":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1980":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1981":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1982":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"1996":{"AC":48,"AP":306.968,"AF":1.35,"EU":9346.278,"AN":11552.503,"LA":847.431,"equipaje":1.3},"1997":{"AC":283,"AP":971.82,"AF":0,"EU":10601.795,"AN":16334.917,"LA":888.602,"equipaje":0},"1998":{"AC":100,"AP":547.264,"AF":0,"EU":8488.03,"AN":11282.051,"LA":1865.18,"equipaje":0},"1999":{"AC":1000,"AP":1352.846,"AF":0,"EU":7076.393,"AN":11377.851,"LA":1168.327,"equipaje":0},"2000":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2001":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2002":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2003":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2004":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2005":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2006":{"AC":0,"AP":495.366,"AF":0,"EU":2046.75,"AN":10507.319,"LA":4793.751,"equipaje":0},"2007":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2008":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2009":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2010":{"AC":0,"AP":363.657,"AF":0,"EU":852.657,"AN":9693.147,"LA":1904.877,"equipaje":0},"2011":{"AC":0.165,"AP":2617.548,"AF":0,"EU":1918.496,"AN":17071.656,"LA":2302.807,"equipaje":0},"2012":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2013":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0},"2014":{"AC":0,"AP":0,"AF":0,"EU":0,"AN":0,"LA":0,"equipaje":0}};
+
+const RKEYS = ['AC','AP','AF','EU','AN','LA','equipaje'];
+const RNAMES = {AC:'Asia Central',AP:'Asia Pacífico',AF:'África',EU:'Europa',AN:'Norte América',LA:'América Latina',equipaje:'Varios países'};
+const RCOLORS = {AC:'#1dbf91',AP:'#3b9aeb',AF:'#8b949e',EU:'#9d7fe8',AN:'#f0a050',LA:'#e87070',equipaje:'#5a6470'};
+const YEARS = [...new Set([...Object.keys(IMPO),...Object.keys(EXPO)])].sort();
+
+let curTab = 'impo', mainChart = null, pieChart = null;
+const fmt = v => v == null ? '—' : Number(v).toLocaleString('es',{maximumFractionDigits:2});
+const sum = obj => Object.values(obj||{}).reduce((a,b)=>a+b,0);
+
+function populateSelects(){
+  const ys=document.getElementById('yearSel'), ra=document.getElementById('rangeA'), rb=document.getElementById('rangeB');
+  YEARS.forEach(y=>{
+    [ys,ra,rb].forEach(s=>{const o=document.createElement('option');o.value=o.textContent=y;s.appendChild(o);});
+  });
+  ys.value='2010'; ra.value='1960'; rb.value='2014';
+}
+
+function setTab(t){
+  curTab=t;
+  ['Impo','Expo','Both'].forEach(x=>document.getElementById('tab'+x).classList.remove('active'));
+  document.getElementById('tab'+t[0].toUpperCase()+t.slice(1)).classList.add('active');
+  render();
+}
+
+function render(){
+  const yr=document.getElementById('yearSel').value;
+  const ra=document.getElementById('rangeA').value;
+  const rb=document.getElementById('rangeB').value;
+  const reg=document.getElementById('regionSel').value;
+  const yrs=YEARS.filter(y=>y>=ra&&y<=rb);
+  renderCards(yr,reg);
+  renderMain(yrs,reg);
+  renderPie(yr);
+  renderTable(yr);
+}
+
+function renderCards(yr,reg){
+  const di=IMPO[yr]||{}, de=EXPO[yr]||{};
+  const ti=reg==='all'?sum(di):(di[reg]||0);
+  const te=reg==='all'?sum(de):(de[reg]||0);
+  const bal=te-ti;
+  const prev=YEARS[YEARS.indexOf(yr)-1];
+  const diP=prev?(IMPO[prev]||{}):{}, deP=prev?(EXPO[prev]||{}):{};
+  const tiP=reg==='all'?sum(diP):(diP[reg]||0);
+  const teP=reg==='all'?sum(deP):(deP[reg]||0);
+  const fd=v=>prev&&v!==0?` (${v>0?'+':''}${v.toFixed(1)} vs ${prev})`:'';
+  document.getElementById('cards').innerHTML=`
+    <div class="card"><div class="card-label">Importaciones ${yr}</div><div class="card-val">${fmt(ti)}<span style="font-size:.9rem"> T</span></div><div class="card-sub">${fd(ti-tiP)||'toneladas métricas'}</div></div>
+    <div class="card"><div class="card-label">Exportaciones ${yr}</div><div class="card-val">${fmt(te)}<span style="font-size:.9rem"> T</span></div><div class="card-sub">${fd(te-teP)||'toneladas métricas'}</div></div>
+    <div class="card"><div class="card-label">Balance ${yr}</div><div class="card-val ${bal>=0?'pos':'neg'}">${bal>=0?'+':''}${fmt(bal)}<span style="font-size:.9rem"> T</span></div><div class="card-sub">Exportaciones − Importaciones</div></div>
+    <div class="card"><div class="card-label">Ratio expo/impo</div><div class="card-val ${ti>0&&te/ti>=1?'pos':ti>0?'neg':''}">${ti>0?(te/ti).toFixed(2):'—'}</div><div class="card-sub">&gt;1 = exportador neto de biomasa</div></div>`;
+}
+
+function renderMain(yrs,reg){
+  if(mainChart){mainChart.destroy();mainChart=null;}
+  const note = document.getElementById('chartNote');
+
+  if(curTab==='both'){
+    document.getElementById('chartTitle').textContent='Balance comercial: importaciones (+) y exportaciones (−)';
+    document.getElementById('legend').innerHTML=`
+      <span class="leg-i"><span class="leg-sq" style="background:#3b9aeb"></span>Importaciones (positivo)</span>
+      <span class="leg-i"><span class="leg-sq" style="background:#f08080"></span>Exportaciones (negativo)</span>`;
+    note.textContent='Convención: importaciones aparecen como valores positivos, exportaciones como negativos.';
+    const iData=yrs.map(y=>{ const d=IMPO[y]||{}; return reg==='all'?sum(d):(d[reg]||0); });
+    const eData=yrs.map(y=>{ const d=EXPO[y]||{}; return -(reg==='all'?sum(d):(d[reg]||0)); });
+    mainChart=new Chart(document.getElementById('mainChart'),{
+      type:'bar',
+      data:{labels:yrs,datasets:[
+        {label:'Importaciones',data:iData,backgroundColor:'rgba(59,154,235,0.7)',borderColor:'#3b9aeb',borderWidth:1},
+        {label:'Exportaciones (−)',data:eData,backgroundColor:'rgba(240,128,128,0.7)',borderColor:'#f08080',borderWidth:1}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const v=ctx.raw;return ` ${ctx.dataset.label}: ${Math.abs(v).toFixed(2)} T`;}}}},scales:{
+        x:{ticks:{maxTicksLimit:14,color:'#8b949e',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{ticks:{color:'#8b949e',font:{size:10},callback:v=>Math.abs(v).toLocaleString('es')},grid:{color:'rgba(255,255,255,0.06)'},title:{display:true,text:'Toneladas métricas',color:'#8b949e',font:{size:10}}}
+      }}
+    });
+  } else {
+    const src=curTab==='impo'?IMPO:EXPO;
+    const mainColor=curTab==='impo'?'#3b9aeb':'#f08080';
+    note.textContent='';
+    if(reg!=='all'){
+      document.getElementById('chartTitle').textContent=(curTab==='impo'?'Importaciones':'Exportaciones')+' — '+RNAMES[reg];
+      document.getElementById('legend').innerHTML=`<span class="leg-i"><span class="leg-sq" style="background:${RCOLORS[reg]}"></span>${RNAMES[reg]}</span>`;
+      const vals=yrs.map(y=>(src[y]||{})[reg]||0);
+      mainChart=new Chart(document.getElementById('mainChart'),{type:'bar',data:{labels:yrs,datasets:[{label:RNAMES[reg],data:vals,backgroundColor:RCOLORS[reg]+'bb',borderColor:RCOLORS[reg],borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:14,color:'#8b949e',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8b949e',font:{size:10}},grid:{color:'rgba(255,255,255,0.06)'}}}}});
+    } else {
+      document.getElementById('chartTitle').textContent=(curTab==='impo'?'Importaciones':'Exportaciones')+' por región';
+      document.getElementById('legend').innerHTML=RKEYS.map(k=>`<span class="leg-i"><span class="leg-sq" style="background:${RCOLORS[k]}"></span>${RNAMES[k]}</span>`).join('');
+      const datasets=RKEYS.map(k=>({label:RNAMES[k],data:yrs.map(y=>(src[y]||{})[k]||0),backgroundColor:RCOLORS[k]+'99',borderColor:RCOLORS[k],borderWidth:1,stack:'s'}));
+      mainChart=new Chart(document.getElementById('mainChart'),{type:'bar',data:{labels:yrs,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{maxTicksLimit:14,color:'#8b949e',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{stacked:true,ticks:{color:'#8b949e',font:{size:10}},grid:{color:'rgba(255,255,255,0.06)'}}}}});
+    }
+  }
+}
+
+function renderPie(yr){
+  if(pieChart){pieChart.destroy();pieChart=null;}
+  const src=curTab==='expo'?EXPO:IMPO;
+  const d=src[yr]||{};
+  const vals=RKEYS.map(k=>Math.abs(d[k]||0));
+  const tot=vals.reduce((a,b)=>a+b,0);
+  document.getElementById('pieTitle').textContent=(curTab==='expo'?'Exportaciones':'Importaciones')+' '+yr+' por región';
+  document.getElementById('pieleg').innerHTML=RKEYS.map((k,i)=>{
+    const pct=tot>0?((vals[i]/tot)*100).toFixed(1):'0.0';
+    return `<span class="leg-i"><span class="leg-sq" style="background:${RCOLORS[k]}"></span>${RNAMES[k]} ${pct}%</span>`;
+  }).join('');
+  pieChart=new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:RKEYS.map(k=>RNAMES[k]),datasets:[{data:vals,backgroundColor:RKEYS.map(k=>RCOLORS[k]),borderWidth:1,borderColor:'#161b22'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${fmt(ctx.raw)} T`}}},cutout:'55%'}});
+}
+
+function renderTable(yr){
+  const di=IMPO[yr]||{}, de=EXPO[yr]||{};
+  let rows=RKEYS.map(k=>{
+    const i=di[k]||0, e=de[k]||0, b=e-i;
+    return `<tr><td>${RNAMES[k]}</td><td>${fmt(i)}</td><td>${fmt(e)}</td><td class="${b>=0?'pos':'neg'}">${b>=0?'+':''}${fmt(b)}</td></tr>`;
+  }).join('');
+  const ti=sum(di),te=sum(de),tb=te-ti;
+  rows+=`<tr class="total-row"><td>Total</td><td>${fmt(ti)}</td><td>${fmt(te)}</td><td class="${tb>=0?'pos':'neg'}">${tb>=0?'+':''}${fmt(tb)}</td></tr>`;
+  document.getElementById('tableTitle').textContent='Datos por región — '+yr;
+  document.getElementById('dataTable').innerHTML=`<thead><tr><th style="text-align:left">Región</th><th>Impo (T)</th><th>Expo (T)</th><th>Balance (T)</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+populateSelects();
+['yearSel','rangeA','rangeB','regionSel'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+render();
+</script>
+</body>
+</html>
